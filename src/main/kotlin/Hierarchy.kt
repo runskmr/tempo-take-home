@@ -1,6 +1,3 @@
-/**
- * Stores an ordered forest as parallel arrays in depth-first traversal order.
- */
 interface Hierarchy {
     val size: Int
 
@@ -15,14 +12,6 @@ interface Hierarchy {
     ) { index -> "${nodeId(index)}:${depth(index)}" }
 }
 
-/**
- * Returns a hierarchy containing a node only when both the node and every one
- * of its ancestors satisfy [nodeIdPredicate].
- *
- * The input is already in depth-first order, so the acceptance state at depth
- * `d - 1` is the current node's parent state. This avoids tree reconstruction
- * and recursion.
- */
 fun Hierarchy.filter(nodeIdPredicate: (Int) -> Boolean): Hierarchy {
     if (size == 0) {
         return ArrayBasedHierarchy(IntArray(0), IntArray(0))
@@ -30,16 +19,17 @@ fun Hierarchy.filter(nodeIdPredicate: (Int) -> Boolean): Hierarchy {
 
     val filteredNodeIds = IntArray(size)
     val filteredDepths = IntArray(size)
-    val acceptedAtDepth = BooleanArray(size)
+    // In DFS order, the previous result at depth - 1 belongs to the parent.
+    val parentPassed = BooleanArray(size)
     var filteredSize = 0
 
     for (index in 0 until size) {
         val nodeDepth = depth(index)
-        val ancestorsAccepted = nodeDepth == 0 || acceptedAtDepth[nodeDepth - 1]
-        val nodeAccepted = ancestorsAccepted && nodeIdPredicate(nodeId(index))
-        acceptedAtDepth[nodeDepth] = nodeAccepted
+        val ancestorsPassed = nodeDepth == 0 || parentPassed[nodeDepth - 1]
+        val keepNode = ancestorsPassed && nodeIdPredicate(nodeId(index))
+        parentPassed[nodeDepth] = keepNode
 
-        if (nodeAccepted) {
+        if (keepNode) {
             filteredNodeIds[filteredSize] = nodeId(index)
             filteredDepths[filteredSize] = nodeDepth
             filteredSize++

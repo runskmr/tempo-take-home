@@ -1,6 +1,6 @@
 # Tempo take-home assessment
 
-This repository contains both parts of the assessment:
+This repository contains my solutions for both parts of the assessment:
 
 - `src/main/kotlin/Hierarchy.kt` implements hierarchy filtering.
 - `src/test/kotlin/HierarchyTest.kt` covers the supplied example and edge cases.
@@ -14,4 +14,4 @@ Requirements: JDK 17 and Gradle 8.x.
 gradle test
 ```
 
-The filter performs one pass over the hierarchy and uses arrays for both its output and per-depth state. Its time complexity is O(n), and its auxiliary space complexity is O(n).
+The filter walks the hierarchy once, keeping track of whether the parent at each depth passed the predicate. It runs in O(n) time and uses O(n) additional space.
